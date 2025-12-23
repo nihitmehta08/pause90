@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Pause90</title>
+
   <style>
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #f7f9fb;
-      color: #1f2933;
+      background: #f6f8fb;
       margin: 0;
-      padding: 0;
+      min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
+      color: #1f2937;
     }
 
     .card {
@@ -23,7 +23,7 @@
       padding: 24px;
       max-width: 420px;
       width: 90%;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
       text-align: center;
     }
 
@@ -34,20 +34,20 @@
 
     p {
       font-size: 1rem;
-      line-height: 1.4;
-      margin-bottom: 20px;
+      line-height: 1.45;
+      margin-bottom: 18px;
       color: #374151;
     }
 
     button {
-      background: #2563eb;
-      color: white;
-      border: none;
-      padding: 14px 18px;
+      width: 100%;
+      padding: 14px;
       font-size: 1rem;
       border-radius: 10px;
+      border: none;
       cursor: pointer;
-      width: 100%;
+      background: #2563eb;
+      color: white;
     }
 
     button.secondary {
@@ -65,12 +65,12 @@
       height: 120px;
       border-radius: 50%;
       border: 6px solid #2563eb;
-      margin: 20px auto;
+      margin: 18px auto;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.2rem;
-      font-weight: bold;
+      font-weight: 600;
     }
 
     .options button {
@@ -92,8 +92,8 @@
   <div id="start">
     <h1>Pause90</h1>
     <p>
-      Cravings feel urgent — but they rise and fall.
-      Let’s pause for about 90 seconds.
+      Cravings feel urgent, but they pass.
+      Let’s pause for a moment.
     </p>
     <button onclick="startPause()">I’m craving something right now</button>
   </div>
@@ -101,18 +101,19 @@
   <!-- STEP 1: BREATHING -->
   <div id="breathing" class="hidden">
     <h1>Slow your breath</h1>
-    <p>Inhale • Hold • Exhale • Hold</p>
+    <p>Follow the breath if it helps. You’re in control.</p>
+
     <div class="circle" id="breathText">In</div>
     <p id="timerText">90 seconds</p>
+
+    <!-- KEY FIX: user can continue anytime -->
+    <button class="secondary" onclick="skipBreathing()">Continue</button>
   </div>
 
   <!-- STEP 2: WATER -->
   <div id="water" class="hidden">
     <h1>Small pause</h1>
-    <p>
-      Take 5 slow sips of water.
-      No rush.
-    </p>
+    <p>Take 5 slow sips of water. No rush.</p>
     <button onclick="showCheck()">Done</button>
   </div>
 
@@ -133,16 +134,13 @@
     <h1 id="resultTitle"></h1>
     <p id="resultText"></p>
     <button class="secondary" onclick="reset()">Start over</button>
-    <footer>
-      This tool does not collect or store any data.
-    </footer>
+    <footer>No data is collected or stored.</footer>
   </div>
 
 </div>
 
 <script>
   let timeLeft = 90;
-  let phase = 0;
   let timer;
 
   function startPause() {
@@ -156,12 +154,11 @@
     const timerText = document.getElementById("timerText");
 
     if (timeLeft <= 0) {
-      clearInterval(timer);
-      document.getElementById("breathing").classList.add("hidden");
-      document.getElementById("water").classList.remove("hidden");
+      skipBreathing();
       return;
     }
 
+    // 16-second box cycle: 4 in / 4 hold / 4 out / 4 hold
     const cycle = timeLeft % 16;
     if (cycle >= 12) breathText.innerText = "In";
     else if (cycle >= 8) breathText.innerText = "Hold";
@@ -170,6 +167,13 @@
 
     timerText.innerText = timeLeft + " seconds";
     timeLeft--;
+  }
+
+  // KEY FIX: allow user to continue anytime (no "trapped" timer)
+  function skipBreathing() {
+    clearInterval(timer);
+    document.getElementById("breathing").classList.add("hidden");
+    document.getElementById("water").classList.remove("hidden");
   }
 
   function showCheck() {
@@ -186,12 +190,10 @@
 
     if (type === "weaker" || type === "little") {
       title.innerText = "Nice pause.";
-      text.innerText =
-        "You interrupted the urge instead of reacting to it. That matters.";
+      text.innerText = "You interrupted the urge instead of reacting to it.";
     } else {
       title.innerText = "That’s okay.";
-      text.innerText =
-        "If you still choose to eat, do it on purpose — not on autopilot.";
+      text.innerText = "If you still choose to eat, do it on purpose — not on autopilot.";
     }
   }
 
