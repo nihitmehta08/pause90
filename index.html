@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pause90</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f7f9fb;
+      color: #1f2933;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    p {
+      font-size: 1rem;
+      line-height: 1.4;
+      margin-bottom: 20px;
+      color: #374151;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 14px 18px;
+      font-size: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 6px solid #2563eb;
+      margin: 20px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .options button {
+      margin-bottom: 10px;
+    }
+
+    footer {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- STEP 0 -->
+  <div id="start">
+    <h1>Pause90</h1>
+    <p>
+      Cravings feel urgent — but they rise and fall.
+      Let’s pause for about 90 seconds.
+    </p>
+    <button onclick="startPause()">I’m craving something right now</button>
+  </div>
+
+  <!-- STEP 1: BREATHING -->
+  <div id="breathing" class="hidden">
+    <h1>Slow your breath</h1>
+    <p>Inhale • Hold • Exhale • Hold</p>
+    <div class="circle" id="breathText">In</div>
+    <p id="timerText">90 seconds</p>
+  </div>
+
+  <!-- STEP 2: WATER -->
+  <div id="water" class="hidden">
+    <h1>Small pause</h1>
+    <p>
+      Take 5 slow sips of water.
+      No rush.
+    </p>
+    <button onclick="showCheck()">Done</button>
+  </div>
+
+  <!-- STEP 3: CHECK-IN -->
+  <div id="check" class="hidden">
+    <h1>Check in</h1>
+    <p>How strong is the craving now?</p>
+    <div class="options">
+      <button onclick="showResult('weaker')">Much weaker</button>
+      <button onclick="showResult('little')">A little weaker</button>
+      <button onclick="showResult('same')">About the same</button>
+      <button onclick="showResult('strong')">Stronger</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: RESULT -->
+  <div id="result" class="hidden">
+    <h1 id="resultTitle"></h1>
+    <p id="resultText"></p>
+    <button class="secondary" onclick="reset()">Start over</button>
+    <footer>
+      This tool does not collect or store any data.
+    </footer>
+  </div>
+
+</div>
+
+<script>
+  let timeLeft = 90;
+  let phase = 0;
+  let timer;
+
+  function startPause() {
+    document.getElementById("start").classList.add("hidden");
+    document.getElementById("breathing").classList.remove("hidden");
+    timer = setInterval(breathCycle, 1000);
+  }
+
+  function breathCycle() {
+    const breathText = document.getElementById("breathText");
+    const timerText = document.getElementById("timerText");
+
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      document.getElementById("breathing").classList.add("hidden");
+      document.getElementById("water").classList.remove("hidden");
+      return;
+    }
+
+    const cycle = timeLeft % 16;
+    if (cycle >= 12) breathText.innerText = "In";
+    else if (cycle >= 8) breathText.innerText = "Hold";
+    else if (cycle >= 4) breathText.innerText = "Out";
+    else breathText.innerText = "Hold";
+
+    timerText.innerText = timeLeft + " seconds";
+    timeLeft--;
+  }
+
+  function showCheck() {
+    document.getElementById("water").classList.add("hidden");
+    document.getElementById("check").classList.remove("hidden");
+  }
+
+  function showResult(type) {
+    document.getElementById("check").classList.add("hidden");
+    document.getElementById("result").classList.remove("hidden");
+
+    const title = document.getElementById("resultTitle");
+    const text = document.getElementById("resultText");
+
+    if (type === "weaker" || type === "little") {
+      title.innerText = "Nice pause.";
+      text.innerText =
+        "You interrupted the urge instead of reacting to it. That matters.";
+    } else {
+      title.innerText = "That’s okay.";
+      text.innerText =
+        "If you still choose to eat, do it on purpose — not on autopilot.";
+    }
+  }
+
+  function reset() {
+    location.reload();
+  }
+</script>
+
+</body>
+</html>
